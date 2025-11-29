@@ -1,0 +1,56 @@
+# Android/IntelliJ
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# Keystore
+/*.jks
+
+# Gradle
+**/build/
+**/captures/
+.gradle/
+
+# Android Studio Navigation editor temp files
+.navigation/
+
+# Kotlin/Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Generated files
+**/generated/
+
+# Local env
+.env
+
+# Others
+*.log
+
+# APK
+*.apk
+
+# Mac
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# JetBrains
+.idea/
+*.iml
+
+# Node modules (if present)
+node_modules/
+
+# Jetpack Compose preview
+.compose
+
