@@ -1,10 +1,29 @@
 # Veterinaria v2 - Aplicación Android
 
-Aplicación Android con Jetpack Compose que implementa animaciones, menú interactivo e indicadores de progreso para un sistema de gestión veterinaria.
+Aplicación Android con Jetpack Compose que implementa el patrón arquitectónico **MVVM**, siguiendo principios **SOLID** y **KISS**, con animaciones, menú interactivo e indicadores de progreso para un sistema de gestión veterinaria.
+
+---
+
+## 🏗️ Arquitectura MVVM (Semana 7)
+
+El proyecto ha sido completamente reestructurado siguiendo el patrón **Model-View-ViewModel**:
+
+- **Model**: Clases de datos (`Mascota`, `Dueno`, `Consulta`) y Repositorios para gestión de datos
+- **ViewModel**: Lógica de presentación separada de la UI (`MainViewModel`, `RegistroMascotaViewModel`, etc.)
+- **View**: Composables simples que solo presentan información (`HomeScreen`, `PetRegistrationScreen`, etc.)
+
+### 📚 Documentación Detallada
+Ver [ARQUITECTURA_MVVM.md](./ARQUITECTURA_MVVM.md) para información completa sobre:
+- Estructura del proyecto
+- Principios SOLID aplicados
+- Flujo de datos
+- Beneficios de la arquitectura
 
 ---
 
 ## 📋 Requisitos Implementados
+
+### Semana 6: Animaciones y UI Interactiva
 
 A continuación se presenta una descripción narrativa y detallada de cómo cada requisito de la pauta fue implementado en este proyecto, incluyendo decisiones técnicas y cómo se integran entre sí.
 
@@ -35,6 +54,49 @@ A continuación se presenta una descripción narrativa y detallada de cómo cada
 
 - La aplicación compila con la configuración provista y se probó en un dispositivo real (Motorola G85). Durante la verificación se comprobó que las transiciones, el menú y los indicadores funcionan correctamente sin provocar crashes.
 - Las pruebas incluyen navegación básica, visualización de animaciones y comportamiento del indicador en condiciones típicas de uso.
+
+### Semana 7: Arquitectura MVVM y Principios SOLID/KISS
+
+1) **Análisis y Preparación de la Estructura**
+   - Se identificaron las responsabilidades de cada módulo y clase
+   - Se definieron las entidades del patrón MVVM separadas en carpetas específicas
+   - Se estableció la estructura de carpetas Model, Repository, ViewModel y Screens
+
+2) **Implementación del Modelo (Model)**
+   - Clases de datos `Mascota`, `Dueno` y `Consulta` con lógica de negocio mínima
+   - Repositorios implementados como interfaces (DIP - Dependency Inversion Principle)
+   - Implementaciones concretas de repositorios con almacenamiento en memoria
+   - Aplicación del principio SRP: cada clase tiene una única responsabilidad
+
+3) **Implementación del ViewModel**
+   - `MainViewModel`: Gestiona el estado de la pantalla principal
+   - `RegistroMascotaViewModel`: Maneja la lógica de registro de mascotas
+   - `RegistroDuenoViewModel`: Maneja la lógica de registro de dueños
+   - `RegistroConsultaViewModel`: Maneja la lógica de registro de consultas
+   - Uso de StateFlow para estados reactivos
+   - Validaciones y mensajes de error centralizados
+
+4) **Reestructuración de las Vistas (View)**
+   - Vistas simples siguiendo el principio KISS
+   - Sin lógica de negocio en los Composables
+   - Observación de estados mediante `collectAsState()`
+   - Delegación de eventos al ViewModel
+   - Mejora: Listas de elementos registrados en cada pantalla
+
+5) **Aplicación de SOLID y KISS**
+   - **Single Responsibility**: Cada clase con una responsabilidad específica
+   - **Open/Closed**: Repositorios extensibles mediante interfaces
+   - **Liskov Substitution**: Implementaciones intercambiables
+   - **Interface Segregation**: Interfaces específicas por tipo de dato
+   - **Dependency Inversion**: ViewModels dependen de abstracciones
+   - **KISS**: Código simple, claro y directo
+
+6) **Pruebas y Validación**
+   - Verificación de sincronización entre Model-ViewModel-View
+   - Pruebas de validación de formularios
+   - Pruebas de persistencia de datos en memoria
+   - Verificación de flujo reactivo con StateFlow
+   - Mensajes de éxito/error funcionando correctamente
 
 ---
 
@@ -118,12 +180,30 @@ veterinaria_v2/
 ├── app/src/main/
 │   ├── java/com/example/veterinaria_v2/
 │   │   ├── MainActivity.kt
-│   │   ├── navigation/AppNavigation.kt
-│   │   ├── screens/
+│   │   ├── model/                    # 📊 MODEL
+│   │   │   ├── Mascota.kt
+│   │   │   ├── Dueno.kt
+│   │   │   └── Consulta.kt
+│   │   ├── repository/               # 🗄️ REPOSITORY
+│   │   │   ├── MascotaRepository.kt
+│   │   │   ├── DuenoRepository.kt
+│   │   │   ├── ConsultaRepository.kt
+│   │   │   └── impl/
+│   │   │       ├── MascotaRepositoryImpl.kt
+│   │   │       ├── DuenoRepositoryImpl.kt
+│   │   │       └── ConsultaRepositoryImpl.kt
+│   │   ├── viewmodel/                # 🎮 VIEWMODEL
+│   │   │   ├── MainViewModel.kt
+│   │   │   ├── RegistroMascotaViewModel.kt
+│   │   │   ├── RegistroDuenoViewModel.kt
+│   │   │   └── RegistroConsultaViewModel.kt
+│   │   ├── screens/                  # 📱 VIEW
 │   │   │   ├── HomeScreen.kt
 │   │   │   ├── PetRegistrationScreen.kt
 │   │   │   ├── OwnerRegistrationScreen.kt
 │   │   │   └── ConsultationRegistrationScreen.kt
+│   │   ├── navigation/
+│   │   │   └── AppNavigation.kt
 │   │   └── ui/theme/
 │   │       ├── Color.kt
 │   │       ├── Theme.kt
@@ -135,6 +215,7 @@ veterinaria_v2/
 ├── build.gradle.kts
 ├── settings.gradle.kts
 ├── instalar.ps1
+├── ARQUITECTURA_MVVM.md
 └── README.md
 ```
 
@@ -142,8 +223,13 @@ veterinaria_v2/
 ```kotlin
 implementation(platform("androidx.compose:compose-bom:2023.08.00"))
 implementation("androidx.compose.material3:material3")
-implementation("androidx.compose.animation:animation") // Sin versión específica
+implementation("androidx.compose.animation:animation")
 implementation("androidx.navigation:navigation-compose:2.7.6")
+
+// MVVM - ViewModel y LiveData
+implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2")
+implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2")
+implementation("androidx.lifecycle:lifecycle-runtime-compose:2.6.2")
 ```
 
 ### Compilar
@@ -172,8 +258,8 @@ Compress-Archive -Path "veterinaria_v2" -DestinationPath "veterinaria_v2_entrega
 ## 🎓 Información del Proyecto
 
 - **Asignatura:** Desarrollo de Aplicaciones Móviles
-- **Semana:6
-- **Fecha:01 diciembre 2025
+- **Semana:** 7 - Arquitectura MVVM
+- **Fecha:** 07 diciembre 2025
 
 ---
 

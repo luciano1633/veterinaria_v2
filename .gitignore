@@ -4,13 +4,6 @@
 /local.properties
 /.idea/
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-
-# Keystore
-/*.jks
 
 # Gradle
 **/build/
@@ -24,7 +17,6 @@
 *.class
 *.jar
 *.war
-*.ear
 
 # Generated files
 **/generated/
@@ -38,19 +30,14 @@
 # APK
 *.apk
 
-# Mac
-.DS_Store
+# Keystore
+/*.jks
 
 # Windows
 Thumbs.db
-
-# JetBrains
-.idea/
-*.iml
 
 # Node modules (if present)
 node_modules/
 
 # Jetpack Compose preview
 .compose
-

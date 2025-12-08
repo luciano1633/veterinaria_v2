@@ -15,40 +15,44 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import kotlinx.coroutines.delay
+import com.example.veterinaria_v2.viewmodel.MainViewModel
 
+/**
+ * Vista de pantalla principal
+ * Siguiendo KISS: Vista simple que solo se encarga de la presentación
+ * No contiene lógica de negocio, solo consume el estado del ViewModel
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController) {
-    var visible by remember { mutableStateOf(false) }
-    var menuExpanded by remember { mutableStateOf(false) }
-    var isLoading by remember { mutableStateOf(true) }
-
-    LaunchedEffect(Unit) {
-        delay(500)
-        visible = true
-        isLoading = false
-    }
+fun HomeScreen(
+    navController: NavController,
+    viewModel: MainViewModel = viewModel()
+) {
+    // Observar estados del ViewModel
+    val isLoading by viewModel.isLoading.collectAsState()
+    val visible by viewModel.isContentVisible.collectAsState()
+    val menuExpanded by viewModel.menuExpanded.collectAsState()
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Veterinaria") },
                 actions = {
-                    IconButton(onClick = { menuExpanded = true }) {
+                    IconButton(onClick = { viewModel.toggleMenu() }) {
                         Icon(Icons.Default.Menu, contentDescription = "Menú")
                     }
                     DropdownMenu(
                         expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false }
+                        onDismissRequest = { viewModel.dismissMenu() }
                     ) {
                         DropdownMenuItem(
                             text = { Text("Gestión de Mascotas") },
                             leadingIcon = { Icon(Icons.Default.Home, contentDescription = null) },
                             onClick = {
                                 navController.navigate("pet_registration")
-                                menuExpanded = false
+                                viewModel.dismissMenu()
                             }
                         )
                         DropdownMenuItem(
@@ -56,7 +60,7 @@ fun HomeScreen(navController: NavController) {
                             leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                             onClick = {
                                 navController.navigate("owner_registration")
-                                menuExpanded = false
+                                viewModel.dismissMenu()
                             }
                         )
                         DropdownMenuItem(
@@ -64,7 +68,7 @@ fun HomeScreen(navController: NavController) {
                             leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
                             onClick = {
                                 navController.navigate("consultation_registration")
-                                menuExpanded = false
+                                viewModel.dismissMenu()
                             }
                         )
                     }
@@ -97,7 +101,7 @@ fun HomeScreen(navController: NavController) {
                         Text("Bienvenido a la Veterinaria", style = MaterialTheme.typography.headlineMedium)
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(onClick = {
-                            visible = false
+                            viewModel.hideContent()
                             navController.navigate("pet_registration")
                         }) {
                             Text("Registrar Mascota")

@@ -61,6 +61,11 @@ dependencies {
     implementation("androidx.compose.animation:animation")
     implementation("androidx.navigation:navigation-compose:2.7.6")
 
+    // ViewModel y LiveData para MVVM
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.6.2")
+
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
