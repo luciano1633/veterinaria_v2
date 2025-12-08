@@ -250,6 +250,29 @@ adb logcat | Select-String "veterinaria"
 
 ---
 
+## 🔄 Subir al Repositorio GitHub
+
+### Primera vez
+```powershell
+cd "D:\Proyecto Duoc\veterinaria_v2"
+git init
+git add .
+git commit -m "Implementación de arquitectura MVVM con SOLID y KISS - Semana 7"
+git branch -M main
+git remote add origin https://github.com/luciano1633/veterinaria_v2.git
+git push -u origin main --force
+```
+
+### Actualizaciones posteriores
+```powershell
+cd "D:\Proyecto Duoc\veterinaria_v2"
+git add .
+git commit -m "Descripción de los cambios"
+git push origin main
+```
+
+## 📦 Crear Entrega Comprimida
+
 ```powershell
 cd "D:\Proyecto Duoc\"
 Compress-Archive -Path "veterinaria_v2" -DestinationPath "veterinaria_v2_entrega.zip" -Force
