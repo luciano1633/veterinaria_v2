@@ -252,7 +252,23 @@ adb logcat | Select-String "veterinaria"
 
 ## 🔄 Subir al Repositorio GitHub
 
-### Primera vez
+### Método 1: Script Automatizado (Recomendado)
+```powershell
+cd "D:\Proyecto Duoc\veterinaria_v2"
+.\subir_github.ps1
+```
+
+El script te guiará interactivamente para:
+- ✅ Verificar instalación de Git
+- ✅ Agregar archivos modificados
+- ✅ Crear commit con mensaje personalizado
+- ✅ Configurar repositorio remoto
+- ✅ Subir cambios (normal o forzado)
+- ✅ Abrir el repositorio en el navegador
+
+### Método 2: Comandos Manuales
+
+#### Primera vez
 ```powershell
 cd "D:\Proyecto Duoc\veterinaria_v2"
 git init
@@ -263,7 +279,7 @@ git remote add origin https://github.com/luciano1633/veterinaria_v2.git
 git push -u origin main --force
 ```
 
-### Actualizaciones posteriores
+#### Actualizaciones posteriores
 ```powershell
 cd "D:\Proyecto Duoc\veterinaria_v2"
 git add .
