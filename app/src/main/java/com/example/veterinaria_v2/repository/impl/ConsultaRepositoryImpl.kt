@@ -37,6 +37,26 @@ class ConsultaRepositoryImpl : ConsultaRepository {
         return _consultas.value.find { it.id == id }
     }
 
+    override suspend fun updateConsulta(consulta: Consulta): Result<Unit> {
+        return try {
+            if (!consulta.isValid()) {
+                Result.failure(IllegalArgumentException("Datos de consulta inválidos"))
+            } else {
+                val currentList = _consultas.value.toMutableList()
+                val index = currentList.indexOfFirst { it.id == consulta.id }
+                if (index != -1) {
+                    currentList[index] = consulta
+                    _consultas.value = currentList
+                    Result.success(Unit)
+                } else {
+                    Result.failure(IllegalArgumentException("Consulta no encontrada"))
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     override suspend fun deleteConsulta(id: String): Result<Unit> {
         return try {
             val currentList = _consultas.value.toMutableList()

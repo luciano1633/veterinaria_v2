@@ -2,8 +2,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Permisos necesarios -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
     <application
-        android:name="android.app.Application"
+        android:name=".VeterinariaApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -13,7 +23,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Veterinaria_v2"
         android:enableOnBackInvokedCallback="true"
-        tools:targetApi="31">
+        tools:targetApi="34">
+
+        <!-- Activity Principal -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -22,10 +34,121 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Intent Filter para Deep Links -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="veterinaria"
+                    android:host="app" />
+            </intent-filter>
+
+            <!-- Intent Filter para abrir desde enlaces web -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="veterinaria.example.com"
+                    android:pathPrefix="/consultas" />
+            </intent-filter>
         </activity>
+
+        <!-- Activity de Gestión de Consultas -->
+        <activity
+            android:name=".ConsultasActivity"
+            android:exported="true"
+            android:label="Gestión de Consultas"
+            android:theme="@style/Theme.Veterinaria_v2"
+            android:parentActivityName=".MainActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".MainActivity" />
+
+            <!-- Intent Filter para recibir texto compartido -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Activity de Configuración -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="Configuración"
+            android:theme="@style/Theme.Veterinaria_v2"
+            android:parentActivityName=".MainActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".MainActivity" />
+        </activity>
+
+        <!-- Service de Recordatorios -->
+        <service
+            android:name=".service.ReminderService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Content Provider para compartir datos -->
+        <provider
+            android:name=".provider.VeterinariaContentProvider"
+            android:authorities="com.example.veterinaria_v2.provider"
+            android:exported="true"
+            android:readPermission="com.example.veterinaria_v2.permission.READ_DATA"
+            android:writePermission="com.example.veterinaria_v2.permission.WRITE_DATA">
+            <grant-uri-permission android:pathPattern=".*" />
+        </provider>
+
+        <!-- Broadcast Receiver para recordatorios programados -->
+        <receiver
+            android:name=".service.ReminderBroadcastReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.veterinaria_v2.ACTION_REMINDER" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Broadcast Receiver para conectividad y modo avión -->
+        <receiver
+            android:name=".receiver.ConnectivityReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+                <action android:name="android.net.wifi.STATE_CHANGE" />
+                <action android:name="android.intent.action.AIRPLANE_MODE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Broadcast Receiver para reinicio del dispositivo -->
+        <receiver
+            android:name=".receiver.BootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
     </application>
+
+    <!-- Permisos personalizados para el Content Provider -->
+    <permission
+        android:name="com.example.veterinaria_v2.permission.READ_DATA"
+        android:label="Leer datos de Veterinaria"
+        android:protectionLevel="normal" />
+    <permission
+        android:name="com.example.veterinaria_v2.permission.WRITE_DATA"
+        android:label="Escribir datos de Veterinaria"
+        android:protectionLevel="normal" />
 
 </manifest>

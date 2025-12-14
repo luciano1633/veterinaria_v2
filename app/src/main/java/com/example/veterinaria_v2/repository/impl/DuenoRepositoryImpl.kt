@@ -37,6 +37,26 @@ class DuenoRepositoryImpl : DuenoRepository {
         return _duenos.value.find { it.id == id }
     }
 
+    override suspend fun updateDueno(dueno: Dueno): Result<Unit> {
+        return try {
+            if (!dueno.isValid()) {
+                Result.failure(IllegalArgumentException("Datos de dueño inválidos"))
+            } else {
+                val currentList = _duenos.value.toMutableList()
+                val index = currentList.indexOfFirst { it.id == dueno.id }
+                if (index != -1) {
+                    currentList[index] = dueno
+                    _duenos.value = currentList
+                    Result.success(Unit)
+                } else {
+                    Result.failure(IllegalArgumentException("Dueño no encontrado"))
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     override suspend fun deleteDueno(id: String): Result<Unit> {
         return try {
             val currentList = _duenos.value.toMutableList()

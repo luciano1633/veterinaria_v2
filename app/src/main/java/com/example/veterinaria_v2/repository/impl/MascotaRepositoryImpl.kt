@@ -37,6 +37,26 @@ class MascotaRepositoryImpl : MascotaRepository {
         return _mascotas.value.find { it.id == id }
     }
 
+    override suspend fun updateMascota(mascota: Mascota): Result<Unit> {
+        return try {
+            if (!mascota.isValid()) {
+                Result.failure(IllegalArgumentException("Datos de mascota inválidos"))
+            } else {
+                val currentList = _mascotas.value.toMutableList()
+                val index = currentList.indexOfFirst { it.id == mascota.id }
+                if (index != -1) {
+                    currentList[index] = mascota
+                    _mascotas.value = currentList
+                    Result.success(Unit)
+                } else {
+                    Result.failure(IllegalArgumentException("Mascota no encontrada"))
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     override suspend fun deleteMascota(id: String): Result<Unit> {
         return try {
             val currentList = _mascotas.value.toMutableList()

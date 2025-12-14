@@ -11,6 +11,7 @@ interface DuenoRepository {
     fun getAllDuenos(): Flow<List<Dueno>>
     suspend fun addDueno(dueno: Dueno): Result<Unit>
     suspend fun getDuenoById(id: String): Dueno?
+    suspend fun updateDueno(dueno: Dueno): Result<Unit>
     suspend fun deleteDueno(id: String): Result<Unit>
 }
 

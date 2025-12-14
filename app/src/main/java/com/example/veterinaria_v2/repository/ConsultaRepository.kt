@@ -11,6 +11,7 @@ interface ConsultaRepository {
     fun getAllConsultas(): Flow<List<Consulta>>
     suspend fun addConsulta(consulta: Consulta): Result<Unit>
     suspend fun getConsultaById(id: String): Consulta?
+    suspend fun updateConsulta(consulta: Consulta): Result<Unit>
     suspend fun deleteConsulta(id: String): Result<Unit>
 }
 

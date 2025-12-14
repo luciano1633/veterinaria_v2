@@ -21,6 +21,127 @@ Ver [ARQUITECTURA_MVVM.md](./ARQUITECTURA_MVVM.md) para información completa so
 
 ---
 
+## 🆕 Semana 7: Conceptos Android Avanzados
+
+### Paso 1: Integración de Conceptos Android
+
+#### 📱 Activities
+- **MainActivity**: Activity principal con navegación por Compose
+- **ConsultasActivity**: Activity para gestión de consultas con Intent explícito
+- **SettingsActivity**: Activity de configuración con Intent explícito
+- Navegación entre Activities usando `Intent` explícitos
+
+#### ⚙️ Services
+- **ReminderService**: Servicio en segundo plano para recordatorios de consultas
+- **ReminderScheduler**: Programador de recordatorios usando AlarmManager
+- Notificaciones push para seguimiento de consultas
+- Funciona incluso cuando la app está en segundo plano
+
+#### 📤 Content Provider
+- **VeterinariaContentProvider**: Expone datos de mascotas y consultas
+- URIs disponibles:
+  - `content://com.example.veterinaria_v2.provider/mascotas`
+  - `content://com.example.veterinaria_v2.provider/consultas`
+- Permisos definidos: `READ_DATA` y `WRITE_DATA`
+
+#### 📡 Broadcast Receivers
+- **ConnectivityReceiver**: Detecta cambios en la conexión WiFi
+- **BootReceiver**: Reprograma recordatorios al reiniciar el dispositivo
+- **ReminderBroadcastReceiver**: Maneja alarmas de recordatorios
+
+### Paso 4: Pruebas Unitarias e Integración
+
+#### 🧪 Pruebas Unitarias (`app/src/test/`)
+Ubicación: `app/src/test/java/com/example/veterinaria_v2/`
+
+| Archivo | Descripción | # Tests |
+|---------|-------------|---------|
+| `model/MascotaTest.kt` | Validaciones del modelo Mascota | 10 |
+| `model/DuenoTest.kt` | Validaciones del modelo Dueño | 8 |
+| `model/ConsultaTest.kt` | Validaciones del modelo Consulta | 12 |
+| `util/StringExtensionsTest.kt` | Funciones de utilidad para Strings | 10 |
+| `util/DateExtensionsTest.kt` | Funciones de formato de fecha | 4 |
+
+**Ejecutar pruebas unitarias:**
+```bash
+./gradlew test
+```
+
+#### 📱 Pruebas de Integración (`app/src/androidTest/`)
+Ubicación: `app/src/androidTest/java/com/example/veterinaria_v2/`
+
+| Archivo | Descripción | # Tests |
+|---------|-------------|---------|
+| `ApplicationIntegrationTest.kt` | Contexto de aplicación | 4 |
+| `UIComponentsIntegrationTest.kt` | Recursos y componentes UI | 7 |
+| `ContentProviderIntegrationTest.kt` | Content Provider URIs | 7 |
+| `IntentsIntegrationTest.kt` | Intents explícitos e implícitos | 9 |
+| `RepositoryIntegrationTest.kt` | Modelos de datos | 8 |
+
+**Ejecutar pruebas de integración:**
+```bash
+./gradlew connectedAndroidTest
+```
+
+#### ✅ Cobertura de Pruebas
+- **Modelos**: Validaciones, IDs únicos, fechas automáticas
+- **Utilidades**: Extensiones de String, formato de fechas
+- **UI**: Elementos visibles, botones clickeables
+- **Intents**: Explícitos, implícitos, deep links
+- **Content Provider**: URIs correctas, esquemas válidos
+- **Repositorios**: CRUD operations, singletons
+
+### Paso 2: Diseño UI con Jetpack Compose y Material Theme 3
+
+#### 🏠 Pantalla Principal (HomeScreen)
+- Logo de la veterinaria con diseño circular
+- Título de bienvenida con tipografía Material 3
+- Descripción de la aplicación
+- Botones de acción con colores M3 (primary, secondary, tertiary)
+- Card con consejo del día
+- Menú dropdown con navegación
+
+#### 📝 Formularios de Registro
+- **OutlinedTextField** con validación en tiempo real
+- Mensajes de error/éxito con colores M3
+- Botones con forma redondeada (RoundedCornerShape)
+- Campos: nombre, raza/dirección/motivo, etc.
+
+#### 📋 Pantallas de Listado
+- **LazyColumn** para listas dinámicas
+- Cards con información detallada
+- Botones de acción: Compartir, Editar, Eliminar
+- Iconos con colores temáticos
+
+### Paso 3: Configuración de Intents
+
+#### 🔗 Explicit Intents
+```kotlin
+// Navegación a ConsultasActivity
+context.startActivity(ConsultasActivity.newIntent(context))
+
+// Navegación a SettingsActivity
+context.startActivity(SettingsActivity.newIntent(context))
+```
+
+#### 📨 Implicit Intents
+```kotlin
+// Compartir datos de consulta
+val sendIntent = Intent().apply {
+    action = Intent.ACTION_SEND
+    putExtra(Intent.EXTRA_TEXT, shareText)
+    type = "text/plain"
+}
+context.startActivity(Intent.createChooser(sendIntent, "Compartir via"))
+```
+
+#### 🔍 Intent Filters (AndroidManifest.xml)
+- Deep Link: `veterinaria://app`
+- Web Link: `https://veterinaria.example.com/consultas`
+- Recibir texto compartido: `android.intent.action.SEND`
+
+---
+
 ## 📋 Requisitos Implementados
 
 ### Semana 6: Animaciones y UI Interactiva
@@ -179,12 +300,15 @@ adb install app\build\outputs\apk\debug\app-debug.apk
 veterinaria_v2/
 ├── app/src/main/
 │   ├── java/com/example/veterinaria_v2/
-│   │   ├── MainActivity.kt
-│   │   ├── model/                    # 📊 MODEL
+│   │   ├── MainActivity.kt           # Activity principal
+│   │   ├── ConsultasActivity.kt       # Activity de consultas (Explicit Intent)
+│   │   ├── SettingsActivity.kt        # Activity de configuración
+│   │   ├── VeterinariaApplication.kt  # Application class
+│   │   ├── model/                     # 📊 MODEL
 │   │   │   ├── Mascota.kt
 │   │   │   ├── Dueno.kt
 │   │   │   └── Consulta.kt
-│   │   ├── repository/               # 🗄️ REPOSITORY
+│   │   ├── repository/                # 🗄️ REPOSITORY
 │   │   │   ├── MascotaRepository.kt
 │   │   │   ├── DuenoRepository.kt
 │   │   │   ├── ConsultaRepository.kt
@@ -192,16 +316,25 @@ veterinaria_v2/
 │   │   │       ├── MascotaRepositoryImpl.kt
 │   │   │       ├── DuenoRepositoryImpl.kt
 │   │   │       └── ConsultaRepositoryImpl.kt
-│   │   ├── viewmodel/                # 🎮 VIEWMODEL
+│   │   ├── viewmodel/                 # 🎮 VIEWMODEL
 │   │   │   ├── MainViewModel.kt
 │   │   │   ├── RegistroMascotaViewModel.kt
 │   │   │   ├── RegistroDuenoViewModel.kt
 │   │   │   └── RegistroConsultaViewModel.kt
-│   │   ├── screens/                  # 📱 VIEW
+│   │   ├── screens/                   # 📱 VIEW
 │   │   │   ├── HomeScreen.kt
 │   │   │   ├── PetRegistrationScreen.kt
 │   │   │   ├── OwnerRegistrationScreen.kt
 │   │   │   └── ConsultationRegistrationScreen.kt
+│   │   ├── service/                   # ⚙️ SERVICES
+│   │   │   ├── ReminderService.kt
+│   │   │   ├── ReminderScheduler.kt
+│   │   │   └── ReminderBroadcastReceiver.kt
+│   │   ├── receiver/                  # 📡 BROADCAST RECEIVERS
+│   │   │   ├── ConnectivityReceiver.kt
+│   │   │   └── BootReceiver.kt
+│   │   ├── provider/                  # 📤 CONTENT PROVIDER
+│   │   │   └── VeterinariaContentProvider.kt
 │   │   ├── navigation/
 │   │   │   └── AppNavigation.kt
 │   │   └── ui/theme/
@@ -212,6 +345,22 @@ veterinaria_v2/
 │   │   ├── drawable/ (íconos)
 │   │   └── values/ (strings, themes)
 │   └── AndroidManifest.xml
+├── app/src/test/                      # 🧪 PRUEBAS UNITARIAS
+│   └── java/com/example/veterinaria_v2/
+│       ├── model/
+│       │   ├── MascotaTest.kt
+│       │   ├── DuenoTest.kt
+│       │   └── ConsultaTest.kt
+│       └── util/
+│           ├── StringExtensionsTest.kt
+│           └── DateExtensionsTest.kt
+├── app/src/androidTest/               # 📱 PRUEBAS INTEGRACIÓN
+│   └── java/com/example/veterinaria_v2/
+│       ├── ApplicationIntegrationTest.kt
+│       ├── UIComponentsIntegrationTest.kt
+│       ├── ContentProviderIntegrationTest.kt
+│       ├── IntentsIntegrationTest.kt
+│       └── RepositoryIntegrationTest.kt
 ├── build.gradle.kts
 ├── settings.gradle.kts
 ├── instalar.ps1
@@ -298,7 +447,8 @@ Compress-Archive -Path "veterinaria_v2" -DestinationPath "veterinaria_v2_entrega
 
 - **Asignatura:** Desarrollo de Aplicaciones Móviles
 - **Semana:** 7 - Arquitectura MVVM
-- **Fecha:** 07 diciembre 2025
+- **Última actualización:** 14 diciembre 2025
+- **Estado de pruebas:** ✅ 79 tests (44 unitarios + 35 integración) - 100% exitosos
 
 ---
 

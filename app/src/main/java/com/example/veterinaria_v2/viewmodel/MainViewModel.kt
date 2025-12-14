@@ -24,6 +24,9 @@ class MainViewModel : ViewModel() {
     private val _menuExpanded = MutableStateFlow(false)
     val menuExpanded: StateFlow<Boolean> = _menuExpanded.asStateFlow()
 
+    // Flag para saber si ya se cargó inicialmente
+    private var initialLoadComplete = false
+
     init {
         // Simula carga inicial de datos
         loadInitialData()
@@ -34,6 +37,7 @@ class MainViewModel : ViewModel() {
             delay(500) // Simula operación de carga
             _isLoading.value = false
             _isContentVisible.value = true
+            initialLoadComplete = true
         }
     }
 
@@ -45,8 +49,20 @@ class MainViewModel : ViewModel() {
         _menuExpanded.value = false
     }
 
+    /**
+     * Oculta el contenido (para animación de salida)
+     */
     fun hideContent() {
         _isContentVisible.value = false
+    }
+
+    /**
+     * Muestra el contenido (al volver a la pantalla)
+     */
+    fun showContent() {
+        if (initialLoadComplete) {
+            _isContentVisible.value = true
+        }
     }
 }
 

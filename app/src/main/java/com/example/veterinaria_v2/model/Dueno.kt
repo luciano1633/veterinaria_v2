@@ -8,6 +8,7 @@ data class Dueno(
     val id: String = java.util.UUID.randomUUID().toString(),
     val nombre: String,
     val direccion: String,
+    val mascotasIds: List<String> = emptyList(),
     val fechaRegistro: Long = System.currentTimeMillis()
 ) {
     // Validación simple siguiendo KISS
