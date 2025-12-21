@@ -2,11 +2,15 @@ package com.example.veterinaria_v2.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.veterinaria_v2.model.Actividad
 import com.example.veterinaria_v2.model.Dueno
 import com.example.veterinaria_v2.model.Mascota
+import com.example.veterinaria_v2.model.TipoActividad
+import com.example.veterinaria_v2.repository.ActividadRepository
 import com.example.veterinaria_v2.repository.DuenoRepository
 import com.example.veterinaria_v2.repository.MascotaRepository
 import com.example.veterinaria_v2.repository.RepositoryProvider
+import com.example.veterinaria_v2.repository.impl.ActividadRepositoryImpl
 import com.example.veterinaria_v2.ui.state.UiMessage
 import com.example.veterinaria_v2.util.capitalizeWords
 import com.example.veterinaria_v2.util.cleanSpaces
@@ -22,7 +26,8 @@ import kotlinx.coroutines.launch
  */
 class RegistroDuenoViewModel(
     private val repository: DuenoRepository = RepositoryProvider.duenoRepository,
-    private val mascotaRepository: MascotaRepository = RepositoryProvider.mascotaRepository
+    private val mascotaRepository: MascotaRepository = RepositoryProvider.mascotaRepository,
+    private val actividadRepository: ActividadRepository = ActividadRepositoryImpl.getInstance()
 ) : ViewModel() {
 
     private val _nombre = MutableStateFlow("")
@@ -71,9 +76,22 @@ class RegistroDuenoViewModel(
     private fun loadMascotasDisponibles() {
         viewModelScope.launch {
             mascotaRepository.getAllMascotas().collect { lista ->
-                _mascotasDisponibles.value = lista
+                // Filtrar solo mascotas sin dueño asignado O que pertenecen al dueño que se está editando
+                val mascotasFiltradas = lista.filter { mascota ->
+                    mascota.duenoId == null ||
+                    mascota.duenoId.isBlank() ||
+                    mascota.duenoId == _duenoEditando.value
+                }
+                _mascotasDisponibles.value = mascotasFiltradas
             }
         }
+    }
+
+    /**
+     * Recarga las mascotas disponibles (útil después de cambios)
+     */
+    fun recargarMascotasDisponibles() {
+        loadMascotasDisponibles()
     }
 
     fun updateNombre(value: String) {
@@ -127,10 +145,31 @@ class RegistroDuenoViewModel(
 
             result.fold(
                 onSuccess = {
-                    val mensajeExito = if (_duenoEditando.value != null)
+                    // Actualizar el duenoId de las mascotas seleccionadas
+                    actualizarMascotasConDueno(dueno.id, _mascotasSeleccionadas.value)
+                    // Recargar mascotas disponibles después de asignar
+                    loadMascotasDisponibles()
+
+                    val isEdicion = _duenoEditando.value != null
+                    val mensajeExito = if (isEdicion)
                         "Dueño actualizado exitosamente"
                     else
                         "Dueño registrado exitosamente"
+
+                    // Registrar actividad
+                    val tipoActividad = if (isEdicion) TipoActividad.EDICION_DUENO else TipoActividad.REGISTRO_DUENO
+                    val descripcionActividad = if (isEdicion)
+                        "Se editó el dueño: ${dueno.nombre}"
+                    else
+                        "Se registró el dueño: ${dueno.nombre}"
+
+                    actividadRepository.add(
+                        Actividad(
+                            tipo = tipoActividad,
+                            descripcion = descripcionActividad,
+                            entidadId = dueno.id
+                        )
+                    )
 
                     _mensaje.value = UiMessage(
                         text = mensajeExito,
@@ -150,6 +189,22 @@ class RegistroDuenoViewModel(
     }
 
     /**
+     * Actualiza el duenoId de las mascotas seleccionadas
+     */
+    private suspend fun actualizarMascotasConDueno(duenoId: String, mascotasIds: Set<String>) {
+        android.util.Log.d("RegistroDuenoVM", "Actualizando mascotas con duenoId: $duenoId, mascotasIds: $mascotasIds")
+        mascotasIds.forEach { mascotaId ->
+            val mascota = mascotaRepository.getMascotaById(mascotaId)
+            android.util.Log.d("RegistroDuenoVM", "Mascota encontrada: ${mascota?.nombre}, duenoId actual: ${mascota?.duenoId}")
+            mascota?.let {
+                val mascotaActualizada = it.copy(duenoId = duenoId)
+                val result = mascotaRepository.updateMascota(mascotaActualizada)
+                android.util.Log.d("RegistroDuenoVM", "Mascota actualizada: ${mascotaActualizada.nombre}, nuevo duenoId: ${mascotaActualizada.duenoId}, resultado: ${result.isSuccess}")
+            }
+        }
+    }
+
+    /**
      * Inicia el modo de edición para un dueño
      */
     fun iniciarEdicion(dueno: Dueno) {
@@ -157,6 +212,8 @@ class RegistroDuenoViewModel(
         _nombre.value = dueno.nombre
         _direccion.value = dueno.direccion
         _mascotasSeleccionadas.value = dueno.mascotasIds.toSet()
+        // Recargar mascotas disponibles para incluir las del dueño que se está editando
+        loadMascotasDisponibles()
         _mensaje.value = UiMessage(
             text = "Editando: ${dueno.nombre}",
             type = UiMessage.MessageType.INFO
@@ -179,6 +236,8 @@ class RegistroDuenoViewModel(
         _direccion.value = ""
         _mascotasSeleccionadas.value = emptySet()
         _duenoEditando.value = null
+        // Recargar mascotas disponibles después de limpiar
+        loadMascotasDisponibles()
     }
 
     private fun clearMensaje() {
@@ -190,9 +249,20 @@ class RegistroDuenoViewModel(
      */
     fun eliminarDueno(id: String) {
         viewModelScope.launch {
+            // Obtener nombre del dueño antes de eliminar
+            val dueno = repository.getDuenoById(id)
             val result = repository.deleteDueno(id)
             result.fold(
                 onSuccess = {
+                    // Registrar actividad
+                    actividadRepository.add(
+                        Actividad(
+                            tipo = TipoActividad.ELIMINACION_DUENO,
+                            descripcion = "Se eliminó el dueño: ${dueno?.nombre ?: "Desconocido"}",
+                            entidadId = id
+                        )
+                    )
+
                     _mensaje.value = UiMessage(
                         text = "Dueño eliminado exitosamente",
                         type = UiMessage.MessageType.SUCCESS

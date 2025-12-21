@@ -2,12 +2,16 @@ package com.example.veterinaria_v2.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.veterinaria_v2.model.Actividad
 import com.example.veterinaria_v2.model.Dueno
 import com.example.veterinaria_v2.model.Mascota
+import com.example.veterinaria_v2.model.TipoActividad
 import com.example.veterinaria_v2.model.TipoMascota
+import com.example.veterinaria_v2.repository.ActividadRepository
 import com.example.veterinaria_v2.repository.DuenoRepository
 import com.example.veterinaria_v2.repository.MascotaRepository
 import com.example.veterinaria_v2.repository.RepositoryProvider
+import com.example.veterinaria_v2.repository.impl.ActividadRepositoryImpl
 import com.example.veterinaria_v2.ui.state.UiMessage
 import com.example.veterinaria_v2.util.capitalizeWords
 import com.example.veterinaria_v2.util.cleanSpaces
@@ -24,7 +28,8 @@ import kotlinx.coroutines.launch
  */
 class RegistroMascotaViewModel(
     private val repository: MascotaRepository = RepositoryProvider.mascotaRepository,
-    private val duenoRepository: DuenoRepository = RepositoryProvider.duenoRepository
+    private val duenoRepository: DuenoRepository = RepositoryProvider.duenoRepository,
+    private val actividadRepository: ActividadRepository = ActividadRepositoryImpl.getInstance()
 ) : ViewModel() {
 
     private val _nombre = MutableStateFlow("")
@@ -139,10 +144,26 @@ class RegistroMascotaViewModel(
 
             result.fold(
                 onSuccess = {
-                    val mensajeExito = if (_mascotaEditando.value != null)
+                    val isEdicion = _mascotaEditando.value != null
+                    val mensajeExito = if (isEdicion)
                         "Mascota actualizada exitosamente"
                     else
                         "Mascota registrada exitosamente"
+
+                    // Registrar actividad
+                    val tipoActividad = if (isEdicion) TipoActividad.EDICION_MASCOTA else TipoActividad.REGISTRO_MASCOTA
+                    val descripcionActividad = if (isEdicion)
+                        "Se editó la mascota: ${mascota.nombre} (${mascota.tipo.displayName}, ${mascota.raza})"
+                    else
+                        "Se registró la mascota: ${mascota.nombre} (${mascota.tipo.displayName}, ${mascota.raza})"
+
+                    actividadRepository.add(
+                        Actividad(
+                            tipo = tipoActividad,
+                            descripcion = descripcionActividad,
+                            entidadId = mascota.id
+                        )
+                    )
 
                     _mensaje.value = UiMessage(
                         text = mensajeExito,
@@ -211,9 +232,20 @@ class RegistroMascotaViewModel(
      */
     fun eliminarMascota(id: String) {
         viewModelScope.launch {
+            // Obtener nombre de la mascota antes de eliminar
+            val mascota = repository.getMascotaById(id)
             val result = repository.deleteMascota(id)
             result.fold(
                 onSuccess = {
+                    // Registrar actividad
+                    actividadRepository.add(
+                        Actividad(
+                            tipo = TipoActividad.ELIMINACION_MASCOTA,
+                            descripcion = "Se eliminó la mascota: ${mascota?.nombre ?: "Desconocida"}",
+                            entidadId = id
+                        )
+                    )
+
                     _mensaje.value = UiMessage(
                         text = "Mascota eliminada exitosamente",
                         type = UiMessage.MessageType.SUCCESS

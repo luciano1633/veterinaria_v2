@@ -79,6 +79,11 @@ fun ConsultasListScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    // Estado para edición
+    var consultaEditando by remember { mutableStateOf<Consulta?>(null) }
+    var diagnosticoEditado by remember { mutableStateOf("") }
+    var showEditDialog by remember { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -161,7 +166,11 @@ fun ConsultasListScreen(
                             dueno = dueno,
                             mascota = mascota,
                             onShareClick = { shareConsulta(context, consulta, dueno, mascota) },
-                            onEditClick = { /* Implementar edición */ },
+                            onEditClick = {
+                                consultaEditando = consulta
+                                diagnosticoEditado = consulta.diagnostico
+                                showEditDialog = true
+                            },
                             onDeleteClick = {
                                 scope.launch {
                                     consultaRepository.deleteConsulta(consulta.id)
@@ -172,6 +181,63 @@ fun ConsultasListScreen(
                 }
             }
         }
+    }
+
+    // Diálogo de edición
+    if (showEditDialog && consultaEditando != null) {
+        AlertDialog(
+            onDismissRequest = {
+                showEditDialog = false
+                consultaEditando = null
+            },
+            title = {
+                Text("✏️ Editar Consulta")
+            },
+            text = {
+                Column {
+                    Text(
+                        "Motivo: ${consultaEditando!!.motivo.emoji} ${consultaEditando!!.motivo.displayName}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                    OutlinedTextField(
+                        value = diagnosticoEditado,
+                        onValueChange = { diagnosticoEditado = it },
+                        label = { Text("Diagnóstico") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 3,
+                        maxLines = 5
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            val consultaActualizada = consultaEditando!!.copy(
+                                diagnostico = diagnosticoEditado
+                            )
+                            consultaRepository.updateConsulta(consultaActualizada)
+                            showEditDialog = false
+                            consultaEditando = null
+                        }
+                    },
+                    enabled = diagnosticoEditado.length >= 3
+                ) {
+                    Text("Guardar")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showEditDialog = false
+                        consultaEditando = null
+                    }
+                ) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
 

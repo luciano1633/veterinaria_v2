@@ -15,6 +15,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,7 +33,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.veterinaria_v2.ConsultasActivity
 import com.example.veterinaria_v2.SettingsActivity
+import com.example.veterinaria_v2.model.RolUsuario
 import com.example.veterinaria_v2.viewmodel.MainViewModel
+import com.example.veterinaria_v2.viewmodel.AuthViewModel
 
 /**
  * Vista de pantalla principal
@@ -41,13 +46,17 @@ import com.example.veterinaria_v2.viewmodel.MainViewModel
 @Composable
 fun HomeScreen(
     navController: NavController,
-    viewModel: MainViewModel = viewModel()
+    viewModel: MainViewModel = viewModel(),
+    authViewModel: AuthViewModel = viewModel()
 ) {
     val context = LocalContext.current
 
     // Observar estados del ViewModel
     val isLoading by viewModel.isLoading.collectAsState()
     val visible by viewModel.isContentVisible.collectAsState()
+
+    // Observar usuario actual
+    val currentUser by authViewModel.currentUser.collectAsState()
 
     // Restaurar visibilidad cuando la pantalla se muestra
     LaunchedEffect(Unit) {
@@ -70,6 +79,15 @@ fun HomeScreen(
                         context.startActivity(SettingsActivity.newIntent(context))
                     }) {
                         Icon(Icons.Default.Settings, contentDescription = "Configuración")
+                    }
+                    // Botón de cerrar sesión
+                    IconButton(onClick = {
+                        authViewModel.logout()
+                        navController.navigate("login") {
+                            popUpTo("home") { inclusive = true }
+                        }
+                    }) {
+                        Icon(Icons.Default.ExitToApp, contentDescription = "Cerrar sesión")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -111,6 +129,44 @@ fun HomeScreen(
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        // Tarjeta de usuario actual
+                        currentUser?.let { user ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.AccountCircle,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(48.dp),
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column {
+                                        Text(
+                                            "Hola, ${user.nombre}",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            user.rol.displayName,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(24.dp))
+                        }
+
                         // Logo de la veterinaria
                         Card(
                             modifier = Modifier
@@ -156,6 +212,20 @@ fun HomeScreen(
 
                         Spacer(modifier = Modifier.height(32.dp))
 
+                        // Mostrar opciones según rol
+                        if (currentUser?.rol == RolUsuario.DUENO) {
+                            // Portal del dueño
+                            HomeActionButton(
+                                icon = Icons.Default.AccountCircle,
+                                text = "Mi Portal",
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                onClick = {
+                                    navController.navigate("portal_dueno")
+                                }
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+
                         // Botones de navegación con Material Theme 3
                         HomeActionButton(
                             icon = Icons.Default.Add,
@@ -185,6 +255,30 @@ fun HomeScreen(
                             containerColor = MaterialTheme.colorScheme.tertiary,
                             onClick = {
                                 navController.navigate("consultation_registration")
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Botón para programar citas
+                        HomeActionButton(
+                            icon = Icons.Default.DateRange,
+                            text = "Programar Cita",
+                            containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.9f),
+                            onClick = {
+                                navController.navigate("cita_registration")
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Botón de historial
+                        HomeActionButton(
+                            icon = Icons.Default.Refresh,
+                            text = "Ver Historial",
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
+                            onClick = {
+                                navController.navigate("historial")
                             }
                         )
 

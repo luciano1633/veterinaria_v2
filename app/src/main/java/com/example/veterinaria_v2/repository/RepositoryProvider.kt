@@ -1,5 +1,6 @@
 package com.example.veterinaria_v2.repository
 
+import com.example.veterinaria_v2.repository.impl.CitaRepositoryImpl
 import com.example.veterinaria_v2.repository.impl.ConsultaRepositoryImpl
 import com.example.veterinaria_v2.repository.impl.DuenoRepositoryImpl
 import com.example.veterinaria_v2.repository.impl.MascotaRepositoryImpl
@@ -31,6 +32,13 @@ object RepositoryProvider {
      */
     val consultaRepository: ConsultaRepository by lazy {
         ConsultaRepositoryImpl()
+    }
+
+    /**
+     * Instancia única del repositorio de citas
+     */
+    val citaRepository: CitaRepository by lazy {
+        CitaRepositoryImpl()
     }
 
     /**

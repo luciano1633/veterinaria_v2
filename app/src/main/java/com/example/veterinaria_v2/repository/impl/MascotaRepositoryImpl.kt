@@ -37,6 +37,10 @@ class MascotaRepositoryImpl : MascotaRepository {
         return _mascotas.value.find { it.id == id }
     }
 
+    override suspend fun getMascotasByDuenoId(duenoId: String): List<Mascota> {
+        return _mascotas.value.filter { it.duenoId == duenoId }
+    }
+
     override suspend fun updateMascota(mascota: Mascota): Result<Unit> {
         return try {
             if (!mascota.isValid()) {

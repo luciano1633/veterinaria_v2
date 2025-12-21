@@ -2,14 +2,18 @@ package com.example.veterinaria_v2.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.veterinaria_v2.model.Actividad
 import com.example.veterinaria_v2.model.Consulta
 import com.example.veterinaria_v2.model.Dueno
 import com.example.veterinaria_v2.model.Mascota
 import com.example.veterinaria_v2.model.MotivoConsulta
+import com.example.veterinaria_v2.model.TipoActividad
+import com.example.veterinaria_v2.repository.ActividadRepository
 import com.example.veterinaria_v2.repository.ConsultaRepository
 import com.example.veterinaria_v2.repository.DuenoRepository
 import com.example.veterinaria_v2.repository.MascotaRepository
 import com.example.veterinaria_v2.repository.RepositoryProvider
+import com.example.veterinaria_v2.repository.impl.ActividadRepositoryImpl
 import com.example.veterinaria_v2.ui.state.UiMessage
 import com.example.veterinaria_v2.util.cleanSpaces
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +29,8 @@ import kotlinx.coroutines.launch
 class RegistroConsultaViewModel(
     private val repository: ConsultaRepository = RepositoryProvider.consultaRepository,
     private val duenoRepository: DuenoRepository = RepositoryProvider.duenoRepository,
-    private val mascotaRepository: MascotaRepository = RepositoryProvider.mascotaRepository
+    private val mascotaRepository: MascotaRepository = RepositoryProvider.mascotaRepository,
+    private val actividadRepository: ActividadRepository = ActividadRepositoryImpl.getInstance()
 ) : ViewModel() {
 
     private val _motivoSeleccionado = MutableStateFlow(MotivoConsulta.CHEQUEO_GENERAL)
@@ -170,10 +175,31 @@ class RegistroConsultaViewModel(
 
             result.fold(
                 onSuccess = {
-                    val mensajeExito = if (_consultaEditando.value != null)
+                    val isEdicion = _consultaEditando.value != null
+                    val mensajeExito = if (isEdicion)
                         "Consulta actualizada exitosamente"
                     else
                         "Consulta registrada exitosamente"
+
+                    // Obtener nombre de la mascota para la descripción
+                    val mascota = _mascotaSeleccionada.value?.let { mascotaId ->
+                        _mascotasDisponibles.value.find { it.id == mascotaId }
+                    }
+
+                    // Registrar actividad
+                    val tipoActividad = if (isEdicion) TipoActividad.EDICION_CONSULTA else TipoActividad.NUEVA_CONSULTA
+                    val descripcionActividad = if (isEdicion)
+                        "Se editó consulta: ${consulta.motivo.displayName} - ${mascota?.nombre ?: "Sin mascota"}"
+                    else
+                        "Nueva consulta: ${consulta.motivo.displayName} - ${mascota?.nombre ?: "Sin mascota"}"
+
+                    actividadRepository.add(
+                        Actividad(
+                            tipo = tipoActividad,
+                            descripcion = descripcionActividad,
+                            entidadId = consulta.id
+                        )
+                    )
 
                     _mensaje.value = UiMessage(
                         text = mensajeExito,
@@ -235,9 +261,20 @@ class RegistroConsultaViewModel(
      */
     fun eliminarConsulta(id: String) {
         viewModelScope.launch {
+            // Obtener información de la consulta antes de eliminar
+            val consulta = repository.getConsultaById(id)
             val result = repository.deleteConsulta(id)
             result.fold(
                 onSuccess = {
+                    // Registrar actividad
+                    actividadRepository.add(
+                        Actividad(
+                            tipo = TipoActividad.ELIMINACION_CONSULTA,
+                            descripcion = "Se eliminó consulta: ${consulta?.motivo?.displayName ?: "Desconocida"}",
+                            entidadId = id
+                        )
+                    )
+
                     _mensaje.value = UiMessage(
                         text = "Consulta eliminada exitosamente",
                         type = UiMessage.MessageType.SUCCESS

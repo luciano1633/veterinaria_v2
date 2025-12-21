@@ -4,13 +4,136 @@ Aplicación Android con Jetpack Compose que implementa el patrón arquitectónic
 
 ---
 
+## 🆕 Actualizaciones Recientes (Diciembre 2025)
+
+### ✅ Mejoras en Gestión de Citas
+- **Filtrado reactivo de mascotas**: Al seleccionar un dueño, las mascotas se filtran automáticamente mostrando solo las asignadas a ese dueño
+- **Sincronización mejorada**: Las mascotas aparecen inmediatamente sin necesidad de cambiar de pestaña
+- **Visualización de cantidad**: El campo de mascota muestra el número de mascotas disponibles
+
+### ✅ Sistema de Historial Mejorado
+- **Eliminados datos de prueba**: El historial ahora solo muestra actividades reales
+- **Registro automático de actividades**:
+  - Registro/Edición/Eliminación de mascotas
+  - Registro/Edición/Eliminación de dueños
+  - Creación/Edición/Eliminación de consultas
+  - Agendamiento de citas
+
+### ✅ Asignación Única de Mascotas
+- Una mascota solo puede tener un dueño asignado
+- Las mascotas ya asignadas no aparecen disponibles para otros dueños
+- Al editar un dueño, sus mascotas siguen disponibles para selección
+
+### ✅ Edición de Consultas
+- Botón de editar (✏️) ahora funcional en la gestión de consultas
+- Diálogo de edición para modificar el diagnóstico
+- Validación de mínimo 3 caracteres en el diagnóstico
+
+---
+
+## 🔐 Sistema de Autenticación (Nuevo)
+
+El proyecto ahora incluye un sistema completo de autenticación de usuarios:
+
+### Funcionalidades
+- **Login**: Inicio de sesión con email y contraseña
+- **Registro**: Creación de nuevas cuentas de usuario
+- **Recuperación de contraseña**: Solicitud de restablecimiento por email
+- **Roles de usuario**: Admin, Veterinario, Dueño de Mascota
+- **Sesión persistente**: Mantiene la sesión del usuario
+
+### Usuarios de Prueba
+| Email | Contraseña | Rol |
+|-------|------------|-----|
+| admin@veterinaria.com | admin123 | Administrador |
+| veterinario@veterinaria.com | vet123 | Veterinario |
+| dueno@email.com | dueno123 | Dueño de Mascota |
+
+### Pantallas de Autenticación
+- `LoginScreen`: Pantalla de inicio de sesión con validaciones
+- `RegisterScreen`: Formulario de registro de usuarios
+- `ForgotPasswordScreen`: Recuperación de contraseña
+
+---
+
+## 📊 Portal del Dueño (Nuevo)
+
+Los usuarios con rol "Dueño" tienen acceso a un portal personalizado:
+
+- **Mis Mascotas**: Lista de mascotas registradas
+- **Consultas**: Historial de consultas realizadas
+- **Citas**: Próximas citas programadas (integrado con el sistema de citas)
+
+---
+
+## 📅 Sistema de Gestión de Citas (Nuevo)
+
+Sistema completo para programar y gestionar citas veterinarias:
+
+### Funcionalidades
+- **Programar citas**: Selección de dueño, mascota, motivo, fecha y hora
+- **Estados de citas**: Pendiente, Confirmada, En Progreso, Completada, Cancelada
+- **Gestión de citas**: Confirmar, cancelar y eliminar citas
+- **Visualización**: Lista de citas con filtrado por estado
+- **Integración con Portal del Dueño**: Las citas aparecen en el portal del dueño
+
+### Componentes
+- `Cita.kt`: Modelo de datos con validaciones
+- `CitaRepository.kt`: Interface del repositorio
+- `CitaRepositoryImpl.kt`: Implementación del repositorio en memoria
+- `CitaViewModel.kt`: ViewModel para gestión de citas siguiendo MVVM
+- `CitaRegistrationScreen.kt`: Pantalla de registro y gestión de citas
+
+### Flujo de Uso
+1. Desde el menú principal, seleccionar "Programar Cita"
+2. Seleccionar el dueño de la mascota
+3. Seleccionar la mascota (filtrada por dueño)
+4. Elegir el motivo de la cita
+5. Seleccionar fecha y hora
+6. Agregar notas opcionales
+7. Guardar la cita
+
+### Estados de Citas
+| Estado | Emoji | Descripción |
+|--------|-------|-------------|
+| Pendiente | 🕐 | Cita programada sin confirmar |
+| Confirmada | ✅ | Cita confirmada |
+| En Progreso | 🔄 | Cita en curso |
+| Completada | ✔️ | Cita finalizada |
+| Cancelada | ❌ | Cita cancelada |
+
+---
+
+## 📜 Historial de Actividades (Nuevo)
+
+Sistema de registro de actividades para auditoría:
+
+- Registro de mascotas, dueños y consultas
+- Ediciones y eliminaciones
+- Citas agendadas
+- Recordatorios enviados
+- Filtrado por tipo de actividad
+
+---
+
+## 🛡️ Manejo de Errores (Mejorado)
+
+Se ha implementado un sistema robusto de manejo de errores:
+
+- **ErrorHandler**: Clasificación y mensajes amigables
+- **Tipos de error**: Network, Validation, Authentication, NotFound, Server
+- **Mensajes contextuales**: Feedback claro para el usuario
+- **Try/catch robusto**: En todas las operaciones críticas
+
+---
+
 ## 🏗️ Arquitectura MVVM (Semana 7)
 
 El proyecto ha sido completamente reestructurado siguiendo el patrón **Model-View-ViewModel**:
 
 - **Model**: Clases de datos (`Mascota`, `Dueno`, `Consulta`) y Repositorios para gestión de datos
 - **ViewModel**: Lógica de presentación separada de la UI (`MainViewModel`, `RegistroMascotaViewModel`, etc.)
-- **View**: Composables simples que solo presentan información (`HomeScreen`, `PetRegistrationScreen`, etc.)
+- **View**: Composables simples que solo presentan información (`HomeScreen`, `PetRegistrationScreen`, `LoginScreen`, etc.)
 
 ### 📚 Documentación Detallada
 Ver [ARQUITECTURA_MVVM.md](./ARQUITECTURA_MVVM.md) para información completa sobre:
@@ -64,7 +187,14 @@ Ubicación: `app/src/test/java/com/example/veterinaria_v2/`
 
 **Ejecutar pruebas unitarias:**
 ```bash
+# Ejecutar todas las pruebas unitarias
 ./gradlew test
+
+# Ejecutar con información detallada
+./gradlew test --info
+
+# Ejecutar solo pruebas de debug
+./gradlew testDebugUnitTest
 ```
 
 #### 📱 Pruebas de Integración (`app/src/androidTest/`)
@@ -80,8 +210,19 @@ Ubicación: `app/src/androidTest/java/com/example/veterinaria_v2/`
 
 **Ejecutar pruebas de integración:**
 ```bash
+# Ejecutar todas las pruebas instrumentadas (requiere emulador/dispositivo)
 ./gradlew connectedAndroidTest
+
+# Con información detallada
+./gradlew connectedAndroidTest --info
 ```
+
+**Ver reportes de pruebas:**
+| Tipo de Prueba | Ubicación del Reporte |
+|----------------|----------------------|
+| Unitarias Debug | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| Unitarias Release | `app/build/reports/tests/testReleaseUnitTest/index.html` |
+| Instrumentadas | `app/build/reports/androidTests/connected/debug/index.html` |
 
 #### ✅ Cobertura de Pruebas
 - **Modelos**: Validaciones, IDs únicos, fechas automáticas

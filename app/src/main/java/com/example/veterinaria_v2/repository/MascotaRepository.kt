@@ -12,6 +12,7 @@ interface MascotaRepository {
     fun getAllMascotas(): Flow<List<Mascota>>
     suspend fun addMascota(mascota: Mascota): Result<Unit>
     suspend fun getMascotaById(id: String): Mascota?
+    suspend fun getMascotasByDuenoId(duenoId: String): List<Mascota>
     suspend fun updateMascota(mascota: Mascota): Result<Unit>
     suspend fun deleteMascota(id: String): Result<Unit>
 }

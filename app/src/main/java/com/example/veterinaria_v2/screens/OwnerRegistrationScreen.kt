@@ -173,7 +173,7 @@ fun OwnerRegistrationScreen(
                                     )
                                 ) {
                                     Text(
-                                        "No hay mascotas registradas. Registra una mascota primero.",
+                                        "No hay mascotas disponibles. Las mascotas registradas pueden ya tener un dueño asignado o no hay mascotas registradas.",
                                         modifier = Modifier.padding(12.dp),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant

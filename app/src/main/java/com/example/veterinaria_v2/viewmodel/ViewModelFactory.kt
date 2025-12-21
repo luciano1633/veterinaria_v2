@@ -2,6 +2,7 @@ package com.example.veterinaria_v2.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.example.veterinaria_v2.repository.CitaRepository
 import com.example.veterinaria_v2.repository.ConsultaRepository
 import com.example.veterinaria_v2.repository.DuenoRepository
 import com.example.veterinaria_v2.repository.MascotaRepository
@@ -15,7 +16,8 @@ import com.example.veterinaria_v2.repository.RepositoryProvider
 class ViewModelFactory(
     private val mascotaRepository: MascotaRepository = RepositoryProvider.mascotaRepository,
     private val duenoRepository: DuenoRepository = RepositoryProvider.duenoRepository,
-    private val consultaRepository: ConsultaRepository = RepositoryProvider.consultaRepository
+    private val consultaRepository: ConsultaRepository = RepositoryProvider.consultaRepository,
+    private val citaRepository: CitaRepository = RepositoryProvider.citaRepository
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -29,6 +31,9 @@ class ViewModelFactory(
             }
             modelClass.isAssignableFrom(RegistroConsultaViewModel::class.java) -> {
                 RegistroConsultaViewModel(consultaRepository, duenoRepository, mascotaRepository) as T
+            }
+            modelClass.isAssignableFrom(CitaViewModel::class.java) -> {
+                CitaViewModel(citaRepository, duenoRepository, mascotaRepository) as T
             }
             modelClass.isAssignableFrom(MainViewModel::class.java) -> {
                 MainViewModel() as T
